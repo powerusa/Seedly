@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.1 (build 7)
+## 3.1 (build 8)
 
 - Edit task names, types, due dates and recurrence without changing task IDs.
 - Postpone unfinished tasks by one day; overdue tasks move to tomorrow and retain their time.

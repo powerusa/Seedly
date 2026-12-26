@@ -70,6 +70,11 @@ struct GardenStore {
         guard case .locationUnavailable? = LocationService.shared.error else { fatalError("Invalid coordinates must be rejected") }
         print("PASS: empty geocoding fallback, coordinate persistence encoding, invalid coordinates")
 
+        let home = HomeViewModel()
+        await home.loadData(location: coordinateOnly, weather: nil)
+        assert(home.weather == nil && home.insights.isEmpty, "Home must not fetch weather when AppState supplies none")
+        print("PASS: home respects disabled/unavailable online weather")
+
         let plants = PlantDatabase.shared.allPlants
         assert(plants.count == 77)
         assert(Set(plants.map(\.id)).count == plants.count)

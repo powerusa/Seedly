@@ -36,13 +36,10 @@ final class HomeViewModel: ObservableObject {
         self.climateZone = climateEngine.determineZone(for: loc)
         self.currentSeason = climateEngine.currentSeason(for: loc)
         
-        // Prefer app-level weather so Today stays in sync with the current phone location.
-        if let appWeather {
-            weather = appWeather
-        } else {
-            weather = await weatherService.fetchWeather(for: loc)
-        }
-        
+        // AppState owns weather requests and the user's online-weather consent.
+        // A nil value means unavailable or disabled; never start a fallback request here.
+        weather = appWeather
+
         // Generate insights
         insights = []
         if let weather = weather {
