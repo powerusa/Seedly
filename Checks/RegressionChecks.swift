@@ -35,6 +35,21 @@ struct GardenStore {
         assert(model.todayTasks.count == 1, "Overdue tasks remain visible")
         print("PASS: task validation, save/reload, completion, undo, recurrence, overdue visibility")
 
+        let originalID = model.todayTasks.first!.id
+        let overdue = model.todayTasks.first!
+        model.postponeTask(overdue)
+        assert(!model.todayTasks.contains { $0.id == originalID }, "Postponed overdue task leaves today")
+        let postponed = model.upcomingTasks.first { $0.id == originalID }!
+        assert(Calendar.current.isDateInTomorrow(postponed.dueDate), "Overdue postponement advances to tomorrow")
+        model.updateTask(postponed, title: " Updated task ", type: .pruning, dueDate: postponed.dueDate, recurringInterval: 3)
+        let edited = TasksViewModel(defaults: defaults).upcomingTasks.first { $0.id == originalID }!
+        assert(edited.customTitle == "Updated task" && edited.taskType == .pruning && edited.recurringInterval == 3)
+        model.updateTask(edited, title: " ", type: .watering, dueDate: Date(), recurringInterval: nil)
+        assert(model.upcomingTasks.first { $0.id == originalID }?.customTitle == "Updated task", "Blank edit leaves task intact")
+        model.deleteTask(edited)
+        assert(!TasksViewModel(defaults: defaults).upcomingTasks.contains { $0.id == originalID }, "Deletion persists")
+        print("PASS: postpone overdue tasks, edit with stable IDs, blank edit validation, persistent deletion")
+
         let localization = LocalizationManager.shared
         let previousLanguage = localization.currentLanguage
         for language in PlantLocalization.supportedLanguages {

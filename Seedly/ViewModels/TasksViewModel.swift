@@ -54,6 +54,32 @@ final class TasksViewModel: ObservableObject {
         save()
     }
 
+    func updateTask(_ task: GardenTaskItem, title: String, type: TaskType, dueDate: Date, recurringInterval: Int?) {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, let index = tasks.firstIndex(where: { $0.id == task.id }) else { return }
+        tasks[index].customTitle = title
+        tasks[index].taskType = type
+        tasks[index].dueDate = dueDate
+        tasks[index].recurringInterval = recurringInterval.flatMap { (1...365).contains($0) ? $0 : nil }
+        save()
+    }
+
+    func postponeTask(_ task: GardenTaskItem, now: Date = Date(), calendar: Calendar = .current) {
+        guard let index = tasks.firstIndex(where: { $0.id == task.id }), !tasks[index].isCompleted else { return }
+        // Advance from today for overdue tasks, keeping the chosen time of day.
+        let base = max(calendar.startOfDay(for: now), calendar.startOfDay(for: tasks[index].dueDate))
+        let time = calendar.dateComponents([.hour, .minute], from: tasks[index].dueDate)
+        guard let day = calendar.date(byAdding: .day, value: 1, to: base),
+              let date = calendar.date(bySettingHour: time.hour ?? 9, minute: time.minute ?? 0, second: 0, of: day) else { return }
+        tasks[index].dueDate = date
+        save()
+    }
+
+    func deleteTask(_ task: GardenTaskItem) {
+        tasks.removeAll { $0.id == task.id }
+        save()
+    }
+
     private func save() {
         guard let data = try? JSONEncoder().encode(tasks) else { return }
         defaults.set(data, forKey: storageKey)
@@ -70,12 +96,12 @@ final class TasksViewModel: ObservableObject {
 
 struct GardenTaskItem: Identifiable, Codable {
     let id: UUID
-    let recurringInterval: Int?
+    var recurringInterval: Int?
     let sourceTaskId: UUID?
     /// Custom user-entered title. When empty, a localized title is built from `taskType` + plant name.
-    let customTitle: String
-    let taskType: TaskType
-    let dueDate: Date
+    var customTitle: String
+    var taskType: TaskType
+    var dueDate: Date
     /// Plant ID from PlantDatabase (e.g. "tomato") — looked up & localized at display time.
     let plantId: String?
     var isCompleted: Bool

@@ -1909,3 +1909,13 @@ To every gardener who shares their passion.
         }
     }
 }
+
+// Version 3.1 task actions. Unsupported translations use the English fallback.
+extension LocalizationManager {
+    var editTask: String { currentLanguage == "pl" ? "Edytuj zadanie" : "Edit task" }
+    var deleteTask: String { currentLanguage == "pl" ? "Usuń zadanie" : "Delete task" }
+    var postponeOneDay: String { currentLanguage == "pl" ? "Przełóż o jeden dzień" : "Postpone one day" }
+    func repeatEveryDays(_ days: Int) -> String {
+        currentLanguage == "pl" ? "Powtarzaj co \(days) dni" : "Repeat every \(days) days"
+    }
+}

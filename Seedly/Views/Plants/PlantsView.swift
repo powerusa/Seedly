@@ -10,10 +10,10 @@ struct PlantsView: View {
     @State private var showAllPlants = true
     @State private var isEditing = false
     @State private var showAddSheet = false
+    @State private var selectedPlant: Plant?
     
     private let columns = [
-        GridItem(.flexible(), spacing: 12),
-        GridItem(.flexible(), spacing: 12)
+        GridItem(.adaptive(minimum: 150, maximum: 240), spacing: 12)
     ]
     
     // Plants visible after applying garden filters (removed catalog + custom)
@@ -68,6 +68,9 @@ struct PlantsView: View {
                 viewModel.applyFilters()
             }
             .onChange(of: localization.currentLanguage) { _, _ in viewModel.applyFilters() }
+            .navigationDestination(item: $selectedPlant) { plant in
+                PlantDetailView(plant: plant)
+            }
             .sheet(isPresented: $showAddSheet) {
                 AddCustomPlantSheet()
                     .environmentObject(localization)
@@ -124,12 +127,14 @@ struct PlantsView: View {
         LazyVGrid(columns: columns, spacing: 12) {
             ForEach(visiblePlants) { plant in
                 ZStack(alignment: .topLeading) {
-                    NavigationLink(destination: PlantDetailView(plant: plant)) {
+                    Button { selectedPlant = plant } label: {
                         PlantGridCard(
                             plant: plant,
                             isFavorite: viewModel.isFavorite(plant.id)
                         )
                     }
+                    .contentShape(Rectangle())
+                    .accessibilityIdentifier("plant-card-\(plant.id)")
                     .buttonStyle(.plain)
                     .disabled(isEditing)
                     .contextMenu {
@@ -271,6 +276,7 @@ struct PlantGridCard: View {
                 .fill(SeedlyTheme.cardBackground)
         )
         .clipShape(RoundedRectangle(cornerRadius: SeedlyTheme.cornerRadius))
+        .contentShape(Rectangle())
         .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
     }
     
@@ -308,6 +314,7 @@ struct AddPlantCard: View {
                 .fill(SeedlyTheme.cardBackground)
         )
         .clipShape(RoundedRectangle(cornerRadius: SeedlyTheme.cornerRadius))
+        .contentShape(Rectangle())
         .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
     }
 }

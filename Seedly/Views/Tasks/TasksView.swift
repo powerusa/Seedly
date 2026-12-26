@@ -7,6 +7,8 @@ struct TasksView: View {
     @StateObject private var viewModel = TasksViewModel()
     @EnvironmentObject var localization: LocalizationManager
     @State private var showAddTask = false
+    @State private var editingTask: GardenTaskItem?
+    @State private var deletingTask: GardenTaskItem?
     
     var body: some View {
         NavigationStack {
@@ -26,6 +28,13 @@ struct TasksView: View {
                                         }
                                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                     }
+                                }
+                                .contextMenu {
+                                    Button(localization.editTask, systemImage: "pencil") { editingTask = task }
+                                    if !task.isCompleted {
+                                        Button(localization.postponeOneDay, systemImage: "calendar.badge.clock") { viewModel.postponeTask(task) }
+                                    }
+                                    Button(localization.deleteTask, systemImage: "trash", role: .destructive) { deletingTask = task }
                                 }
                             }
                         }
@@ -49,6 +58,18 @@ struct TasksView: View {
                     }
                 }
             }
+            .sheet(item: $editingTask) { task in
+                AddTaskSheet(task: task) { title, type, date, interval in
+                    viewModel.updateTask(task, title: title, type: type, dueDate: date, recurringInterval: interval)
+                }
+            }
+            .alert(localization.deleteTask, isPresented: Binding(get: { deletingTask != nil }, set: { if !$0 { deletingTask = nil } })) {
+                Button(localization.cancel, role: .cancel) { deletingTask = nil }
+                Button(localization.deleteTask, role: .destructive) {
+                    if let task = deletingTask { viewModel.deleteTask(task) }
+                    deletingTask = nil
+                }
+            } message: { Text(deletingTask?.localizedTitle(using: localization) ?? "") }
             .sheet(isPresented: $showAddTask) {
                 AddTaskSheet { title, type, date, interval in
                     viewModel.addTask(title: title, type: type, dueDate: date, recurringInterval: interval)
@@ -221,6 +242,7 @@ struct TaskRow: View {
 // MARK: - Add Task Sheet
 
 struct AddTaskSheet: View {
+    var task: GardenTaskItem? = nil
     let onAdd: (String, TaskType, Date, Int?) -> Void
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var localization: LocalizationManager
@@ -250,21 +272,30 @@ struct AddTaskSheet: View {
                 Section {
                     Toggle(localization.recurring, isOn: $isRecurring)
                     if isRecurring {
-                        Stepper("Repeat every \(recurringInterval) days", value: $recurringInterval, in: 1...365)
+                        Stepper(localization.repeatEveryDays(recurringInterval), value: $recurringInterval, in: 1...365)
                     }
                 }
             }
             .scrollContentBackground(.hidden)
             .background(SeedlyTheme.homeGradient.ignoresSafeArea())
             .toolbarBackground(.hidden, for: .navigationBar)
-            .navigationTitle(localization.newTask)
+            .onAppear {
+                if let task {
+                    title = task.customTitle
+                    selectedType = task.taskType
+                    dueDate = task.dueDate
+                    isRecurring = task.recurringInterval != nil
+                    recurringInterval = task.recurringInterval ?? 7
+                }
+            }
+            .navigationTitle(task == nil ? localization.newTask : localization.editTask)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(localization.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(localization.add) {
+                    Button(task == nil ? localization.add : localization.save) {
                         onAdd(title, selectedType, dueDate, isRecurring ? recurringInterval : nil)
                         dismiss()
                     }

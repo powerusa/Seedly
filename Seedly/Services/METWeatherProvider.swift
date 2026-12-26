@@ -74,7 +74,7 @@ enum METWeatherProvider {
             URLQueryItem(name: "lon", value: String(format: "%.4f", locale: locale, location.longitude))
         ]
         var request = URLRequest(url: components.url!, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 20)
-        request.setValue("Seedly/3.0 github.com/powerusa/Seedly", forHTTPHeaderField: "User-Agent")
+        request.setValue("Seedly/3.1 github.com/powerusa/Seedly", forHTTPHeaderField: "User-Agent")
         return request
     }
 

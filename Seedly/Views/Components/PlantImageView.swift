@@ -44,6 +44,8 @@ struct PlantImageView: View {
             }
         }
         .frame(minWidth: size, minHeight: size)
+        .contentShape(Rectangle())
+        .allowsHitTesting(false)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.2))
     }
     
