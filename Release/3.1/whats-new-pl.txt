@@ -1,0 +1,8 @@
+Simple Seeds 3.1 ułatwia prowadzenie ogrodu.
+• Edytuj nazwę, rodzaj, termin i częstotliwość zadania.
+• Przekładaj zadania o jeden dzień, również te zaległe.
+• Usuwaj niepotrzebne zadania po potwierdzeniu.
+• Przeglądaj katalog dopasowany do ekranu iPhone’a i iPada.
+• Poprawione otwieranie szczegółów roślin i polskie etykiety zadań.
+
+• Pogoda online jest opcjonalna, z informacją o danych przekazywanych dostawcy.

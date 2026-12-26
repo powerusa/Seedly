@@ -4,9 +4,9 @@
 
 A premium native iOS gardening app that helps users worldwide know what to plant, when to plant, and how to care for their garden — all personalized to their exact location and climate.
 
-## Version 3.0
+## Version 3.1
 
-Green screens throughout the app, persistent location and tasks, native in-app locale handling, and 77 plants with offline photos. See [CHANGELOG.md](CHANGELOG.md) for changes and current limitations. Run `zsh Checks/run-regressions.sh` and `python3 Checks/check-catalog.py` on macOS to repeat the regression checks.
+Adaptive plant grids for iPhone and iPad, reliable plant detail navigation, editable and postponable garden tasks, persistent location, native in-app locale handling, and 77 plants with offline photos. See [CHANGELOG.md](CHANGELOG.md) for changes and current limitations. Run `zsh Checks/run-regressions.sh` and `python3 Checks/check-catalog.py` on macOS to repeat the regression checks.
 
 ## 📱 App Store
 
@@ -125,7 +125,8 @@ Optional future expansion packs:
 - No tracking
 - No analytics
 - No accounts
-- No analytics or advertising data collection
+- No analytics or advertising tracking
+- Optional weather sends precise garden coordinates and IP address to MET Norway, which retains them in operational access logs; users can disable future requests in More
 - Planting calculations run on-device; weather requests send rounded coordinates to MET Norway and place-name lookup uses Apple services
 - Full offline functionality
 

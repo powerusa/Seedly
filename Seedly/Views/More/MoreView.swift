@@ -61,6 +61,13 @@ struct MoreView: View {
                     Text(localization.preferences)
                 }
                 
+                Section {
+                    Toggle(localization.enableWeather, isOn: $appState.weatherEnabled)
+                        .onChange(of: appState.weatherEnabled) { _, enabled in
+                            if enabled { Task { await appState.refreshWeather() } }
+                        }
+                } footer: { Text(localization.weatherDisclosure) }
+
                 // Notifications Section
                 Section {
                     NavigationLink(destination: NotificationSettingsView()) {

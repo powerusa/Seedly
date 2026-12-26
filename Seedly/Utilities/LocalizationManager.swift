@@ -1479,7 +1479,7 @@ final class LocalizationManager: ObservableObject {
 Simple Seeds szanuje Twoją prywatność.
 
 Dane lokalizacji
-Używamy Twojej lokalizacji wyłącznie do obliczania prognozy pogody, dat przymrozków i kalendarza sadzenia. Kalendarz obliczamy lokalnie. Pobieranie pogody wysyła współrzędne zaokrąglone do 4 miejsc dziesiętnych do MET Norway; dostawca otrzymuje także adres IP. Wyszukiwanie nazw miejsc korzysta z usług Apple.
+Używamy Twojej lokalizacji wyłącznie do obliczania prognozy pogody, dat przymrozków i kalendarza sadzenia. Kalendarz obliczamy lokalnie. Pobieranie pogody wysyła współrzędne zaokrąglone do 4 miejsc dziesiętnych do MET Norway; dostawca otrzymuje także adres IP. MET Norway przechowuje IP i współrzędne w logach w Oslo w Norwegii. Pogoda jest opcjonalna: włącz lub wyłącz ją w Więcej. Wyszukiwanie nazw miejsc korzysta z usług Apple.
 
 Brak konta
 Aplikacja nie wymaga rejestracji ani konta użytkownika. Wszystkie ustawienia, ogrody i zadania są przechowywane lokalnie na Twoim urządzeniu.
@@ -1497,7 +1497,7 @@ Pytania dotyczące prywatności? Napisz do nas: powersatellite@yahoo.com
 Simple Seeds respects your privacy.
 
 Location Data
-We use your location solely to compute weather forecasts, frost dates, and planting calendars. Planting calculations run locally. Weather requests send coordinates rounded to 4 decimal places to MET Norway, which also receives your IP address. Place-name lookup uses Apple services.
+We use your location solely to compute weather forecasts, frost dates, and planting calendars. Planting calculations run locally. Weather requests send coordinates rounded to 4 decimal places to MET Norway, which also receives your IP address. MET Norway stores IP addresses and coordinates in access logs in Oslo, Norway. Weather is optional; enable or disable it in More. Place-name lookup uses Apple services.
 
 No Account
 The app does not require registration or a user account. All your settings, gardens, and tasks are stored locally on your device.
@@ -1917,5 +1917,14 @@ extension LocalizationManager {
     var postponeOneDay: String { currentLanguage == "pl" ? "Przełóż o jeden dzień" : "Postpone one day" }
     func repeatEveryDays(_ days: Int) -> String {
         currentLanguage == "pl" ? "Powtarzaj co \(days) dni" : "Repeat every \(days) days"
+    }
+}
+
+extension LocalizationManager {
+    var enableWeather: String { currentLanguage == "pl" ? "Włącz pogodę online" : "Enable online weather" }
+    var weatherDisclosure: String {
+        currentLanguage == "pl"
+        ? "Pogoda wysyła współrzędne ogrodu (4 miejsca dziesiętne) i adres IP do MET Norway. Dostawca zapisuje je w logach w Oslo w Norwegii. Możesz wyłączyć pogodę w dowolnej chwili; katalog i zadania działają offline. Zasady: https://docs.api.met.no/doc/TermsOfService.html"
+        : "Weather sends garden coordinates (4 decimal places) and your IP address to MET Norway. The provider stores them in access logs in Oslo, Norway. You can turn weather off at any time; the catalog and tasks work offline. Policy: https://docs.api.met.no/doc/TermsOfService.html"
     }
 }

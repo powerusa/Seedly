@@ -10,6 +10,12 @@ final class AppState: ObservableObject {
     @Published var currentLocation: GardenLocation?
     @Published var currentWeather: WeatherData?
     @Published var climateZone: ClimateZone?
+    @Published var weatherEnabled = UserDefaults.standard.bool(forKey: "weather.enabled.v1") {
+        didSet {
+            UserDefaults.standard.set(weatherEnabled, forKey: "weather.enabled.v1")
+            if !weatherEnabled { currentWeather = nil }
+        }
+    }
     @Published var isLoadingWeather = false
     @Published var temperatureUnit: TemperatureUnit = .celsius
     @Published var measurementUnit: MeasurementSystem = .metric
@@ -40,12 +46,13 @@ final class AppState: ObservableObject {
     }
     
     func refreshWeather() async {
+        guard weatherEnabled else { currentWeather = nil; return }
         isLoadingWeather = true
         defer { isLoadingWeather = false }
         
         if let location = currentLocation {
             let weather = await weatherService.fetchWeather(for: location)
-            guard currentLocation == location else { return }
+            guard weatherEnabled, currentLocation == location else { return }
             currentWeather = weather
             climateZone = climateEngine.determineZone(for: location)
         }

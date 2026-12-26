@@ -8,12 +8,18 @@ struct TodayView: View {
     @EnvironmentObject var appState: AppState
     @EnvironmentObject var localization: LocalizationManager
     @State private var animateBackground = false
+    @State private var showWeatherConsent = false
     
     var body: some View {
         NavigationStack {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 0) {
                     headerSection
+                    if !appState.weatherEnabled {
+                        Button(localization.enableWeather) { showWeatherConsent = true }
+                            .buttonStyle(.borderedProminent)
+                            .padding()
+                    }
                     weatherSection
                     weatherSourceSection
                     insightsSection
@@ -29,6 +35,13 @@ struct TodayView: View {
                 await appState.refreshWeather()
                 await viewModel.loadData(location: appState.currentLocation, weather: appState.currentWeather)
             }
+            .alert(localization.enableWeather, isPresented: $showWeatherConsent) {
+                Button(localization.cancel, role: .cancel) { }
+                Button(localization.enableWeather) {
+                    appState.weatherEnabled = true
+                    Task { await appState.refreshWeather() }
+                }
+            } message: { Text(localization.weatherDisclosure) }
             .refreshable {
                 appState.refreshLocation()
                 await appState.refreshWeather()
@@ -99,7 +112,7 @@ struct TodayView: View {
                             
                             if let zone = viewModel.climateZone {
                                 Text("•")
-                                Text("USDA Zone \(zone.usdaZone ?? "?")")
+                                Text("\(localization.currentLanguage == "pl" ? "Szacowana strefa" : "Estimated zone") \(zone.usdaZone ?? "?")")
                                     .font(.system(.caption, design: .rounded))
                             }
                         }

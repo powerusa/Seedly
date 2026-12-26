@@ -1,0 +1,8 @@
+Simple Seeds 3.1 makes your garden easier to manage.
+• Edit task names, types, dates and repeat intervals.
+• Postpone a task by one day, including overdue tasks.
+• Remove tasks you no longer need, with a confirmation step.
+• Browse an adaptive plant catalog on iPhone and iPad.
+• Improved plant detail navigation and Polish task labels.
+
+• Online weather is now optional, with a clear provider data disclosure.
